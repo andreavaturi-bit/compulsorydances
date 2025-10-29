@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { Navigation } from "@/components/Navigation";
 import { useRoute, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -50,42 +51,7 @@ export default function DanceDetail() {
   return (
     <div className="min-h-screen bg-[#2a2520]">
       {/* Navigation */}
-      <nav className="bg-[#1a1512]/95 backdrop-blur-sm border-b-2 border-[#8B7355]/30 sticky top-0 z-50">
-        <div className="container py-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <Link href="/">
-              <div className="cursor-pointer group text-center md:text-left">
-                <h1 className="font-display text-3xl md:text-4xl font-bold text-[#E8DCC8] group-hover:text-[#D4AF37] transition-colors tracking-tight">
-                  Compulsory Dances
-                </h1>
-                <div className="flex items-center justify-center md:justify-start gap-2 mt-1">
-                  <div className="w-8 h-px bg-[#8B7355]/60" />
-                  <p className="text-xs text-[#B8A88A] font-script italic">An Ode to the Golden Era</p>
-                  <div className="w-8 h-px bg-[#8B7355]/60" />
-                </div>
-              </div>
-            </Link>
-            
-            <div className="flex items-center gap-6 text-sm">
-              <Link href="/dances">
-                <span className="font-medium text-[#E8DCC8] hover:text-[#D4AF37] transition-colors cursor-pointer">Dances</span>
-              </Link>
-              <span className="text-[#8B7355]">•</span>
-              <Link href="/performances">
-                <span className="font-medium text-[#E8DCC8] hover:text-[#D4AF37] transition-colors cursor-pointer">Performances</span>
-              </Link>
-              <span className="text-[#8B7355]">•</span>
-              <Link href="/history">
-                <span className="font-medium text-[#E8DCC8] hover:text-[#D4AF37] transition-colors cursor-pointer">History</span>
-              </Link>
-              <span className="text-[#8B7355]">•</span>
-              <Link href="/resources">
-                <span className="font-medium text-[#E8DCC8] hover:text-[#D4AF37] transition-colors cursor-pointer">Resources</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Back Button */}
       <div className="container py-6">

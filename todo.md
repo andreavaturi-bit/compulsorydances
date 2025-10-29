@@ -20,6 +20,10 @@
 - [x] Aggiornare design system CSS per palette scura
 - [x] Aggiornare tutti i componenti con il nuovo stile dark (LevelBadge, DanceCard)
 
+## Bug da Fixare
+- [x] Menu navigation deborda su mobile nelle pagine interne
+- [x] Implementare hamburger menu responsive per mobile
+
 ## Sviluppo Completo del Sito
 
 ### Backend Completato
