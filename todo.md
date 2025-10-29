@@ -22,20 +22,27 @@
 
 ## Sviluppo Completo del Sito
 
+### Backend Completato
+- [x] Router tRPC per dances (getAll, getByLevel, getBySlug, search, getFeatured)
+- [x] Router tRPC per performances (getAll, getById, getFeatured, comments, likes)
+- [x] Query helpers in db.ts per tutte le operazioni
+- [x] Sistema commenti con autenticazione
+- [x] Sistema likes con toggle
+
 ### Pagine Core
-- [ ] Pagina singola danza (/dances/:level/:slug)
-  - [ ] Tab Overview (descrizione, storia, inventori)
-  - [ ] Tab Pattern & Steps (diagrammi interattivi)
-  - [ ] Tab Videos (tutorial e demo)
-  - [ ] Tab Music (tracce audio, BPM, timing)
-  - [ ] Tab Technical (requisiti, key points)
-- [ ] Pagina Dances (/dances)
-  - [ ] Lista completa con card
-  - [ ] Filtri per livello
-  - [ ] Filtri per ritmo (waltz, tango, foxtrot, etc.)
-  - [ ] Ordinamento (alfabetico, difficoltà, popolarità)
+- [x] Pagina singola danza (/dances/:slug)
+  - [x] Tab Overview (descrizione, storia, inventori)
+  - [x] Tab Pattern & Steps (placeholder per diagrammi)
+  - [x] Tab Videos (placeholder per tutorial)
+  - [x] Tab Music (BPM, timing, rhythm)
+  - [x] Tab Technical (key points)
+- [x] Pagina Dances (/dances)
+  - [x] Lista completa con card
+  - [x] Filtri per livello
+  - [x] Search bar con ricerca real-time
+  - [x] Ordinamento e filtri funzionanti
 - [ ] Pagina Search (/search)
-  - [ ] Ricerca full-text
+  - [ ] Ricerca full-text avanzata
   - [ ] Filtri avanzati
   - [ ] Risultati con highlight
 
@@ -54,11 +61,12 @@
 - [ ] Resources (/resources) - Documenti, musiche, printables
 
 ## Database Schema
-- [ ] Creare tabella `dances` con tutti i campi necessari
+- [x] Creare tabella `dances` con tutti i campi necessari
+- [x] Popolare database con tutte le 35 danze ufficiali
 - [ ] Creare tabella `dance_videos` per i video associati
-- [ ] Creare tabella `memorable_performances` per video iconici
-- [ ] Creare tabella `performance_comments` per commenti utenti
-- [ ] Creare tabella `performance_likes` per reactions
+- [x] Creare tabella `memorable_performances` per video iconici
+- [x] Creare tabella `performance_comments` per commenti utenti
+- [x] Creare tabella `performance_likes` per reactions
 - [ ] Creare tabella `dance_images` per pattern diagrams e foto
 - [ ] Creare tabella `inventors` per i creatori delle danze
 - [ ] Creare tabella `user_progress` per tracking utenti registrati

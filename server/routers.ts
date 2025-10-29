@@ -2,9 +2,9 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,6 +17,7 @@ export const appRouter = router({
     }),
   }),
 
+  // ===== DANCES ROUTER =====
   dances: router({
     getAll: publicProcedure.query(async () => {
       const { getAllDances } = await import("./db");
@@ -24,38 +25,26 @@ export const appRouter = router({
     }),
     
     getByLevel: publicProcedure
-      .input((val: unknown) => {
-        if (typeof val === "string") return val;
-        throw new Error("Invalid level");
-      })
+      .input(z.string())
       .query(async ({ input }) => {
         const { getDancesByLevel } = await import("./db");
         return getDancesByLevel(input);
       }),
     
     getBySlug: publicProcedure
-      .input((val: unknown) => {
-        if (typeof val === "string") return val;
-        throw new Error("Invalid slug");
-      })
+      .input(z.string())
       .query(async ({ input }) => {
-        const { getDanceBySlug, getDanceVideos, getDanceImages } = await import("./db");
+        const { getDanceBySlug, getVideosByDanceId } = await import("./db");
         const dance = await getDanceBySlug(input);
         if (!dance) return null;
         
-        const [videos, images] = await Promise.all([
-          getDanceVideos(dance.id),
-          getDanceImages(dance.id)
-        ]);
+        const videos = await getVideosByDanceId(dance.id);
         
-        return { ...dance, videos, images };
+        return { ...dance, videos };
       }),
     
     search: publicProcedure
-      .input((val: unknown) => {
-        if (typeof val === "object" && val !== null) return val as any;
-        return {};
-      })
+      .input(z.string())
       .query(async ({ input }) => {
         const { searchDances } = await import("./db");
         return searchDances(input);
@@ -67,38 +56,56 @@ export const appRouter = router({
     }),
   }),
   
-  inventors: router({
+  // ===== MEMORABLE PERFORMANCES ROUTER =====
+  performances: router({
     getAll: publicProcedure.query(async () => {
-      const { getInventors } = await import("./db");
-      return getInventors();
-    }),
-  }),
-  
-  history: router({
-    getEvents: publicProcedure.query(async () => {
-      const { getHistoricalEvents } = await import("./db");
-      return getHistoricalEvents();
-    }),
-  }),
-  
-  userProgress: router({
-    get: protectedProcedure.query(async ({ ctx }) => {
-      const { getUserProgress } = await import("./db");
-      return getUserProgress(ctx.user.id);
+      const { getAllPerformances } = await import("./db");
+      return getAllPerformances();
     }),
     
-    update: protectedProcedure
-      .input((val: unknown) => {
-        if (typeof val === "object" && val !== null) return val as any;
-        throw new Error("Invalid input");
-      })
+    getById: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        const { getPerformanceById } = await import("./db");
+        return getPerformanceById(input);
+      }),
+    
+    getFeatured: publicProcedure.query(async () => {
+      const { getFeaturedPerformances } = await import("./db");
+      return getFeaturedPerformances();
+    }),
+    
+    // Comments
+    getComments: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        const { getCommentsByPerformanceId } = await import("./db");
+        return getCommentsByPerformanceId(input);
+      }),
+    
+    addComment: protectedProcedure
+      .input(z.object({
+        performanceId: z.number(),
+        content: z.string().min(1).max(2000),
+      }))
       .mutation(async ({ ctx, input }) => {
-        const { upsertUserProgress } = await import("./db");
-        await upsertUserProgress({
-          userId: ctx.user.id,
-          ...input,
-        });
-        return { success: true };
+        const { addComment } = await import("./db");
+        return addComment(input.performanceId, ctx.user.id, input.content);
+      }),
+    
+    // Likes
+    toggleLike: protectedProcedure
+      .input(z.number())
+      .mutation(async ({ ctx, input }) => {
+        const { toggleLike } = await import("./db");
+        return toggleLike(input, ctx.user.id);
+      }),
+    
+    hasUserLiked: protectedProcedure
+      .input(z.number())
+      .query(async ({ ctx, input }) => {
+        const { hasUserLiked } = await import("./db");
+        return hasUserLiked(input, ctx.user.id);
       }),
   }),
 });

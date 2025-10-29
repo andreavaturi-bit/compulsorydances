@@ -12,7 +12,7 @@ interface DanceCardProps {
     rhythm: string;
     tempoBpm: number;
     durationSeconds: number | null;
-    description: string;
+    description: string | null;
     difficultyRating: number | null;
   };
 }
@@ -26,7 +26,7 @@ export function DanceCard({ dance }: DanceCardProps) {
   };
 
   return (
-    <Link href={`/dances/${dance.level}/${dance.slug}`}>
+    <Link href={`/dances/${dance.slug}`}>
       <Card className="h-full transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 cursor-pointer border-2 border-border hover:border-primary/60 bg-card relative overflow-hidden group">
         {/* Decorative corner elements */}
         <div className="absolute top-2 left-2 w-4 h-4 border-l-2 border-t-2 border-primary/20 group-hover:border-primary/50 transition-colors" />

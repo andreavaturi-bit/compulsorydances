@@ -90,3 +90,215 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // TODO: add feature queries here as your schema grows.
+
+// ===== DANCES QUERIES =====
+
+export async function getAllDances() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { dances } = await import("../drizzle/schema");
+  return await db.select().from(dances);
+}
+
+export async function getDanceBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const { dances } = await import("../drizzle/schema");
+  const result = await db.select().from(dances).where(eq(dances.slug, slug)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getDancesByLevel(level: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { dances } = await import("../drizzle/schema");
+  return await db.select().from(dances).where(eq(dances.level, level as any));
+}
+
+export async function getFeaturedDances() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { dances } = await import("../drizzle/schema");
+  return await db.select().from(dances).where(eq(dances.featured, 1)).limit(6);
+}
+
+export async function searchDances(query: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { dances } = await import("../drizzle/schema");
+  const { like, or } = await import("drizzle-orm");
+  
+  return await db.select().from(dances).where(
+    or(
+      like(dances.name, `%${query}%`),
+      like(dances.description, `%${query}%`),
+      like(dances.rhythm, `%${query}%`)
+    )
+  );
+}
+
+// ===== MEMORABLE PERFORMANCES QUERIES =====
+
+export async function getAllPerformances() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { memorablePerformances } = await import("../drizzle/schema");
+  const { desc } = await import("drizzle-orm");
+  return await db.select().from(memorablePerformances).orderBy(desc(memorablePerformances.year));
+}
+
+export async function getPerformanceById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const { memorablePerformances } = await import("../drizzle/schema");
+  const result = await db.select().from(memorablePerformances).where(eq(memorablePerformances.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getFeaturedPerformances() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { memorablePerformances } = await import("../drizzle/schema");
+  return await db.select().from(memorablePerformances).where(eq(memorablePerformances.featured, 1)).limit(6);
+}
+
+// ===== PERFORMANCE COMMENTS QUERIES =====
+
+export async function getCommentsByPerformanceId(performanceId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { performanceComments, users } = await import("../drizzle/schema");
+  const { desc } = await import("drizzle-orm");
+  
+  // Join with users to get commenter info
+  const result = await db
+    .select({
+      id: performanceComments.id,
+      content: performanceComments.content,
+      createdAt: performanceComments.createdAt,
+      updatedAt: performanceComments.updatedAt,
+      userId: performanceComments.userId,
+      userName: users.name,
+    })
+    .from(performanceComments)
+    .leftJoin(users, eq(performanceComments.userId, users.id))
+    .where(eq(performanceComments.performanceId, performanceId))
+    .orderBy(desc(performanceComments.createdAt));
+  
+  return result;
+}
+
+export async function addComment(performanceId: number, userId: number, content: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { performanceComments } = await import("../drizzle/schema");
+  const result = await db.insert(performanceComments).values({
+    performanceId,
+    userId,
+    content,
+  });
+  
+  return result;
+}
+
+// ===== PERFORMANCE LIKES QUERIES =====
+
+export async function getLikeCount(performanceId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const { performanceLikes } = await import("../drizzle/schema");
+  const { count } = await import("drizzle-orm");
+  
+  const result = await db
+    .select({ count: count() })
+    .from(performanceLikes)
+    .where(eq(performanceLikes.performanceId, performanceId));
+  
+  return result[0]?.count || 0;
+}
+
+export async function hasUserLiked(performanceId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const { performanceLikes } = await import("../drizzle/schema");
+  const { and } = await import("drizzle-orm");
+  
+  const result = await db
+    .select()
+    .from(performanceLikes)
+    .where(
+      and(
+        eq(performanceLikes.performanceId, performanceId),
+        eq(performanceLikes.userId, userId)
+      )
+    )
+    .limit(1);
+  
+  return result.length > 0;
+}
+
+export async function toggleLike(performanceId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { performanceLikes, memorablePerformances } = await import("../drizzle/schema");
+  const { and } = await import("drizzle-orm");
+  
+  const hasLiked = await hasUserLiked(performanceId, userId);
+  
+  if (hasLiked) {
+    // Remove like
+    await db.delete(performanceLikes).where(
+      and(
+        eq(performanceLikes.performanceId, performanceId),
+        eq(performanceLikes.userId, userId)
+      )
+    );
+    
+    // Decrement like count
+    const { sql } = await import("drizzle-orm");
+    await db
+      .update(memorablePerformances)
+      .set({ likeCount: sql`${memorablePerformances.likeCount} - 1` })
+      .where(eq(memorablePerformances.id, performanceId));
+    
+    return { liked: false };
+  } else {
+    // Add like
+    await db.insert(performanceLikes).values({
+      performanceId,
+      userId,
+    });
+    
+    // Increment like count
+    const { sql } = await import("drizzle-orm");
+    await db
+      .update(memorablePerformances)
+      .set({ likeCount: sql`${memorablePerformances.likeCount} + 1` })
+      .where(eq(memorablePerformances.id, performanceId));
+    
+    return { liked: true };
+  }
+}
+
+// ===== DANCE VIDEOS QUERIES =====
+
+export async function getVideosByDanceId(danceId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { danceVideos } = await import("../drizzle/schema");
+  return await db.select().from(danceVideos).where(eq(danceVideos.danceId, danceId));
+}
