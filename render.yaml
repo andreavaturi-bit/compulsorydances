@@ -1,0 +1,28 @@
+services:
+  # Web Service - Express Backend + Frontend
+  - type: web
+    name: compulsorydances
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: pnpm install && pnpm build
+    startCommand: pnpm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false  # Configurato manualmente (vedi RENDER_DEPLOYMENT.md)
+      - key: JWT_SECRET
+        generateValue: true  # Render genera automaticamente
+      - key: OAUTH_SERVER_URL
+        sync: false
+      - key: VITE_APP_ID
+        sync: false
+      - key: OWNER_OPEN_ID
+        sync: false
+
+    # Health check endpoint (opzionale, ma consigliato)
+    healthCheckPath: /
+
+    # Auto-deploy da GitHub
+    autoDeploy: true
