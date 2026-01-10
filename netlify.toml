@@ -1,0 +1,46 @@
+[build]
+  # Comando di build
+  command = "pnpm install && pnpm build"
+
+  # Directory da pubblicare (output del build)
+  publish = "dist/public"
+
+  # Variabili di ambiente per il build
+  [build.environment]
+    NODE_VERSION = "20"
+    NPM_FLAGS = "--legacy-peer-deps"
+
+# Redirect per SPA routing (wouter)
+# Tutte le route HTML devono puntare a index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+  # Escludi file statici e API dal redirect
+  conditions = {path = ["!*.js", "!*.css", "!*.png", "!*.jpg", "!*.jpeg", "!*.gif", "!*.svg", "!*.ico", "!*.woff", "!*.woff2", "!*.ttf", "!*.eot", "!api/*"]}
+
+# Proxy per backend API (temporaneo - vedi note sotto)
+# ATTENZIONE: Questo NON funzionerà in produzione!
+# Il backend Express deve essere hostato altrove o convertito in Netlify Functions
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR_BACKEND_URL/api/:splat"
+  status = 200
+  force = true
+
+# Headers di sicurezza
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Cache per assets statici
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

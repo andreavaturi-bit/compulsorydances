@@ -1,0 +1,9 @@
+# Netlify Redirects for SPA (Single Page Application)
+# Tutte le richieste non-API vengono reindirizzate a index.html
+# per permettere il routing client-side con wouter
+
+# Escludi API calls
+/api/*  https://YOUR_BACKEND_URL/api/:splat  200
+
+# Tutte le altre route vanno a index.html per SPA routing
+/*  /index.html  200
