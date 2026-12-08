@@ -1,0 +1,230 @@
+---
+import Search from "@lucide/astro/icons/search";
+import Base from "../layouts/Base.astro";
+import DanceCard from "../components/DanceCard.astro";
+import Ornament from "../components/Ornament.astro";
+import { SITE } from "../data/site";
+import { dances, featuredDances, levelsWithDances } from "../lib/dances";
+import { absoluteUrl } from "../lib/format";
+
+const title = `${SITE.name} — The Reference for Ice Dance Pattern Dances`;
+const description = `All ${dances.length} compulsory (pattern) dances of ice dance across ${levelsWithDances.length} levels, from Preliminary to International: rhythm, tempo, duration, history and key technical points for each dance.`;
+
+const photos = [
+  { src: "/images/elegant-couple-1915.jpg", w: 340, h: 270, title: "New York, 1915", subtitle: "The Early Days" },
+  { src: "/images/vintage-couple-2.jpg", w: 1600, h: 1196, title: "The Golden Era", subtitle: "British Champions" },
+  { src: "/images/vintage-skater.jpg", w: 490, h: 560, title: "Elegance on Ice", subtitle: "A Study in Grace" },
+];
+
+const structuredData = [
+  {
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    url: absoluteUrl("/"),
+    name: SITE.name,
+    alternateName: SITE.domain,
+    description: SITE.description,
+    inLanguage: SITE.locale,
+    publisher: { "@id": absoluteUrl("/#organization") },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${absoluteUrl("/dances/")}?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  {
+    "@type": "Organization",
+    "@id": absoluteUrl("/#organization"),
+    name: SITE.name,
+    url: absoluteUrl("/"),
+  },
+];
+const corner = "absolute w-3 h-3 border-bronze/40 group-hover:border-gold/80 transition-colors";
+---
+
+<Base title={title} description={description} path="/" structuredData={structuredData}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-ink">
+    <div class="absolute inset-0 z-0">
+      <img
+        src="/images/vintage-couple-2.jpg"
+        alt=""
+        width="1600"
+        height="1196"
+        fetchpriority="high"
+        class="photo-hero w-full h-full object-cover"
+      />
+      <div class="vignette absolute inset-0"></div>
+    </div>
+
+    <div class="container relative z-10 py-16 md:py-32">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="flex items-center justify-center gap-4 mb-8 md:mb-10" aria-hidden="true">
+          <div class="flex gap-1">
+            {[0, 1, 2, 3, 4].map(() => <div class="w-1 h-3 bg-bronze/40" />)}
+          </div>
+          <div class="px-6 py-2 border-2 border-bronze/50 bg-ink/90">
+            <span class="text-xs font-bold text-gold uppercase tracking-[0.25em]">Est. 1889</span>
+          </div>
+          <div class="flex gap-1">
+            {[0, 1, 2, 3, 4].map(() => <div class="w-1 h-3 bg-bronze/40" />)}
+          </div>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight text-cream tracking-tight">
+          The Art of<br />
+          <span class="text-gold italic">Compulsory Dances</span>
+        </h1>
+
+        <div class="flex items-center justify-center gap-4 mb-8 md:mb-10" aria-hidden="true">
+          <div class="w-20 h-px bg-gradient-to-r from-transparent to-bronze/60"></div>
+          <div class="relative">
+            <div class="w-3 h-3 border-2 border-gold rotate-45"></div>
+            <div class="absolute inset-0 w-3 h-3 border border-bronze/40 rotate-45 scale-150"></div>
+          </div>
+          <div class="w-20 h-px bg-gradient-to-l from-transparent to-bronze/60"></div>
+        </div>
+
+        <p class="text-lg md:text-xl text-sand mb-10 leading-relaxed max-w-2xl mx-auto font-serif italic">
+          A testament to precision, elegance, and timeless grace. From the Dutch Waltz to the
+          Golden Waltz, discover the rich heritage of ice dance's most refined discipline.
+        </p>
+
+        <!-- Plain GET form: works without JavaScript, the list page reads ?q= -->
+        <form action="/dances/" method="get" role="search" class="max-w-2xl mx-auto mb-8">
+          <label for="home-search" class="sr-only">Search the dances</label>
+          <div class="relative">
+            <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-bronze pointer-events-none" aria-hidden="true" />
+            <input
+              id="home-search"
+              type="search"
+              name="q"
+              placeholder="Search by dance name or rhythm..."
+              autocomplete="off"
+              enterkeyhint="search"
+              class="w-full pl-12 pr-4 py-4 text-base md:text-lg bg-sepia/90 border-2 border-bronze/40 hover:border-gold/60 focus:border-gold focus:outline-none transition-colors text-cream rounded-lg shadow-2xl placeholder:text-bronze"
+            />
+          </div>
+        </form>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
+          <a
+            href="/dances/"
+            class="inline-flex items-center justify-center bg-gold hover:bg-gold-deep text-ink font-bold px-8 py-4 text-base rounded shadow-2xl transition-colors"
+          >
+            Explore the Collection
+          </a>
+          <a
+            href="#levels"
+            class="inline-flex items-center justify-center border-2 border-bronze hover:bg-bronze/20 text-cream font-medium px-8 py-4 text-base rounded transition-colors"
+          >
+            Browse by Level
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="film-grain absolute inset-0" aria-hidden="true"></div>
+  </section>
+
+  <!-- Vintage photo gallery -->
+  <section class="py-12 md:py-16 bg-sepia border-y-2 border-bronze/20" aria-label="Photographs from the golden era">
+    <div class="container">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 max-w-6xl mx-auto">
+        {
+          photos.map(photo => (
+            <figure class="relative overflow-hidden border-4 border-bronze/30 shadow-2xl">
+              <img
+                src={photo.src}
+                alt={`${photo.title} — ${photo.subtitle}`}
+                width={photo.w}
+                height={photo.h}
+                loading="lazy"
+                decoding="async"
+                class="photo-sepia w-full h-56 md:h-64 object-cover"
+              />
+              <figcaption class="absolute inset-0 flex flex-col justify-end p-4 bg-gradient-to-t from-ink via-transparent to-transparent text-cream">
+                <span class="font-display italic text-lg">{photo.title}</span>
+                <span class="text-xs text-sand">{photo.subtitle}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Browse by level -->
+  <section id="levels" class="py-16 md:py-20 bg-ink scroll-mt-20">
+    <div class="container">
+      <div class="text-center mb-10 md:mb-12">
+        <Ornament class="mb-4" />
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-cream mb-3">Browse by Level</h2>
+        <p class="text-sand italic font-serif">Eight levels of mastery, from novice to virtuoso</p>
+      </div>
+
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 max-w-5xl mx-auto">
+        {
+          levelsWithDances.map(level => (
+            <li>
+              <a
+                href={`/dances/?level=${level.slug}`}
+                class="group relative block bg-sepia border-2 border-bronze/30 hover:border-gold/60 rounded p-5 md:p-6 text-center transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+              >
+                <span class:list={[corner, "top-2 left-2 border-l-2 border-t-2"]} aria-hidden="true" />
+                <span class:list={[corner, "top-2 right-2 border-r-2 border-t-2"]} aria-hidden="true" />
+                <span class:list={[corner, "bottom-2 left-2 border-l-2 border-b-2"]} aria-hidden="true" />
+                <span class:list={[corner, "bottom-2 right-2 border-r-2 border-b-2"]} aria-hidden="true" />
+                <span class="block font-display font-semibold text-lg mb-1 text-cream group-hover:text-gold transition-colors">
+                  {level.label}
+                </span>
+                <span class="block text-xs text-bronze-dim uppercase tracking-widest">
+                  Level {level.number} · {level.dances.length} dances
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Featured dances -->
+  <section id="featured" class="py-16 md:py-20 bg-sepia border-y-2 border-bronze/20 scroll-mt-20">
+    <div class="container">
+      <div class="text-center mb-10 md:mb-12">
+        <p class="inline-block border-2 border-bronze/50 px-6 py-2 mb-6 bg-ink/80 text-xs font-semibold text-gold uppercase tracking-[0.2em]">
+          Featured Collection
+        </p>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-cream mb-4">Iconic Pattern Dances</h2>
+        <Ornament width="lg" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        {featuredDances.map(dance => <DanceCard dance={dance} />)}
+      </div>
+
+      <p class="text-center mt-10">
+        <a href="/dances/" class="text-gold font-semibold uppercase tracking-widest text-sm hover:underline underline-offset-4">
+          See all {dances.length} dances →
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Closing statement -->
+  <section class="py-16 md:py-20 bg-ink">
+    <div class="container">
+      <div class="max-w-3xl mx-auto relative bg-sepia border-4 border-double border-bronze/40 rounded-lg p-8 md:p-12 shadow-2xl">
+        <p class="font-display text-xl md:text-3xl text-cream mb-6 italic leading-relaxed text-center">
+          The compulsory dances are the foundation of ice dance. They teach precision,
+          musicality, and the art of skating as one.
+        </p>
+        <Ornament width="sm" />
+      </div>
+    </div>
+  </section>
+</Base>

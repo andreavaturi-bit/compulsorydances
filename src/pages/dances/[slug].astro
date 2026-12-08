@@ -1,0 +1,417 @@
+---
+import type { GetStaticPaths } from "astro";
+import Music from "@lucide/astro/icons/eighth-notes";
+import Gauge from "@lucide/astro/icons/gauge";
+import Clock from "@lucide/astro/icons/clock";
+import Calendar from "@lucide/astro/icons/calendar";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import Info from "@lucide/astro/icons/info";
+import MapIcon from "@lucide/astro/icons/map";
+import Play from "@lucide/astro/icons/play";
+import BookOpen from "@lucide/astro/icons/book-open";
+import Base from "../../layouts/Base.astro";
+import LevelBadge from "../../components/LevelBadge.astro";
+import Ornament from "../../components/Ornament.astro";
+import Placeholder from "../../components/Placeholder.astro";
+import Stars from "../../components/Stars.astro";
+import { SITE } from "../../data/site";
+import { LEVEL_LABELS } from "../../data/levels";
+import { videos as allVideos } from "../../data/videos";
+import type { Dance } from "../../data/types";
+import { dances, dancesByLevel } from "../../lib/dances";
+import { absoluteUrl, danceUrl, formatDuration, isoDuration } from "../../lib/format";
+
+// One prerendered HTML file per dance: dist/dances/<slug>/index.html
+export const getStaticPaths = (() =>
+  dances.map((dance, index) => ({
+    params: { slug: dance.slug },
+    props: {
+      dance,
+      prev: dances[index - 1] ?? null,
+      next: dances[index + 1] ?? null,
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  dance: Dance;
+  prev: Dance | null;
+  next: Dance | null;
+}
+const { dance, prev, next } = Astro.props;
+
+const levelLabel = LEVEL_LABELS[dance.level];
+const duration = formatDuration(dance.durationSeconds);
+const path = danceUrl(dance.slug);
+const url = absoluteUrl(path);
+const videos = allVideos.filter(v => v.danceSlug === dance.slug);
+const sameLevel = dancesByLevel(dance.level).filter(d => d.slug !== dance.slug);
+
+const title = `${dance.name} — ${levelLabel} Pattern Dance (${dance.rhythm}, ${dance.tempoBpm} BPM) | ${SITE.name}`;
+const description = `${dance.description} ${levelLabel} level · ${dance.rhythm} · ${dance.tempoBpm} BPM · ${duration}.`;
+
+const structuredData = [
+  {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Dances", item: absoluteUrl("/dances/") },
+      { "@type": "ListItem", position: 3, name: dance.name, item: url },
+    ],
+  },
+  {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: dance.name,
+    name: `${dance.name} — ${levelLabel} compulsory dance`,
+    description: dance.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: SITE.locale,
+    image: absoluteUrl(SITE.ogImage),
+    articleSection: levelLabel,
+    articleBody: `${dance.description} ${dance.history}`,
+    keywords: [dance.name, dance.rhythm, `${levelLabel} level`, "compulsory dance", "pattern dance", "ice dance"].join(", "),
+    isPartOf: { "@id": absoluteUrl("/#website") },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    author: { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: SITE.name, url: absoluteUrl("/") },
+    publisher: { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: SITE.name, url: absoluteUrl("/") },
+    about: {
+      "@type": "Thing",
+      name: dance.name,
+      description: dance.description,
+      additionalProperty: [
+        { "@type": "PropertyValue", name: "Level", value: levelLabel },
+        { "@type": "PropertyValue", name: "Rhythm", value: dance.rhythm },
+        { "@type": "PropertyValue", name: "Tempo", value: dance.tempoBpm, unitText: "BPM" },
+        { "@type": "PropertyValue", name: "Duration", value: isoDuration(dance.durationSeconds) },
+        { "@type": "PropertyValue", name: "Year introduced", value: dance.yearIntroduced },
+        { "@type": "PropertyValue", name: "Difficulty", value: dance.difficultyRating, minValue: 1, maxValue: 5 },
+      ],
+    },
+  },
+];
+
+const tabs = [
+  { id: "overview", label: "Overview", icon: Info },
+  { id: "pattern", label: "Pattern", icon: MapIcon },
+  { id: "videos", label: "Videos", icon: Play },
+  { id: "music", label: "Music", icon: Music },
+  { id: "technical", label: "Technical", icon: BookOpen },
+];
+const panel = "bg-ink border-2 border-bronze/30 rounded-lg p-5 md:p-8 scroll-mt-40";
+const panelTitle = "font-display text-2xl md:text-3xl font-bold text-gold mb-6";
+const subTitle = "font-display text-xl font-bold text-cream mb-3";
+const factLabel = "text-xs text-bronze-dim uppercase tracking-wide";
+---
+
+<Base title={title} description={description} path={path} ogType="article" structuredData={structuredData}>
+  <article>
+    <header class="py-8 md:py-12 bg-ink border-b-2 border-bronze/20">
+      <div class="container">
+        <div class="max-w-5xl mx-auto">
+          <nav aria-label="Breadcrumb" class="text-sm text-sand mb-8">
+            <ol class="flex flex-wrap items-center gap-2">
+              <li><a href="/" class="hover:text-gold">Home</a></li>
+              <li aria-hidden="true" class="text-bronze">/</li>
+              <li><a href="/dances/" class="hover:text-gold">Dances</a></li>
+              <li aria-hidden="true" class="text-bronze">/</li>
+              <li aria-current="page" class="text-cream">{dance.name}</li>
+            </ol>
+          </nav>
+
+          <div class="flex flex-col md:flex-row items-start gap-8">
+            <div class="flex-1">
+              <a href={`/dances/?level=${dance.level}`} aria-label={`${levelLabel} level dances`}>
+                <LevelBadge level={dance.level} class="mb-4" />
+              </a>
+              <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-cream mb-4">
+                {dance.name}
+              </h1>
+              <Ornament align="start" class="mb-6" />
+              <p class="text-sand text-lg font-serif leading-relaxed">{dance.description}</p>
+            </div>
+
+            <aside class="w-full md:w-80 bg-sepia border-2 border-bronze/40 rounded-lg p-5 md:p-6" aria-label="Quick facts">
+              <h2 class="font-display text-xl font-bold text-gold mb-4 uppercase tracking-wide">
+                Quick Facts
+              </h2>
+              <dl class="grid grid-cols-2 md:grid-cols-1 gap-4">
+                <div class="flex items-center gap-3">
+                  <Music class="w-5 h-5 text-bronze shrink-0" aria-hidden="true" />
+                  <div>
+                    <dt class={factLabel}>Rhythm</dt>
+                    <dd class="text-cream font-semibold">{dance.rhythm}</dd>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <Gauge class="w-5 h-5 text-bronze shrink-0" aria-hidden="true" />
+                  <div>
+                    <dt class={factLabel}>Tempo</dt>
+                    <dd class="text-cream font-semibold">{dance.tempoBpm} BPM</dd>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <Clock class="w-5 h-5 text-bronze shrink-0" aria-hidden="true" />
+                  <div>
+                    <dt class={factLabel}>Duration</dt>
+                    <dd class="text-cream font-semibold">
+                      <time datetime={isoDuration(dance.durationSeconds)}>{duration}</time>
+                    </dd>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <Calendar class="w-5 h-5 text-bronze shrink-0" aria-hidden="true" />
+                  <div>
+                    <dt class={factLabel}>Introduced</dt>
+                    <dd class="text-cream font-semibold">{dance.yearIntroduced}</dd>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 col-span-2 md:col-span-1">
+                  <Sparkles class="w-5 h-5 text-bronze shrink-0" aria-hidden="true" />
+                  <div>
+                    <dt class={factLabel}>Difficulty</dt>
+                    <dd><Stars rating={dance.difficultyRating} class="text-lg" /></dd>
+                  </div>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!--
+      Tabs are progressive enhancement. All five sections are in the HTML and
+      visible by default; the links below are plain in-page anchors. The script
+      at the bottom of this file turns them into a tab interface.
+    -->
+    <div class="bg-sepia/95 backdrop-blur-sm border-b border-bronze/20 sticky top-16 md:top-20 z-40">
+      <div class="container">
+        <nav id="dance-tabs" aria-label="Sections" class="scroll-row max-w-5xl mx-auto flex gap-2 py-3 -mx-4 px-4 sm:mx-auto sm:px-0">
+          {
+            tabs.map(tab => (
+              <a
+                href={`#${tab.id}`}
+                data-tab={tab.id}
+                class="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded border border-bronze/40 px-3.5 py-2 text-sm font-semibold text-sand hover:border-gold/60 aria-selected:bg-gold aria-selected:text-ink aria-selected:border-gold"
+              >
+                <tab.icon class="w-4 h-4" aria-hidden="true" />
+                {tab.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+
+    <div class="py-8 md:py-12">
+      <div class="container">
+        <div id="dance-panels" class="max-w-5xl mx-auto space-y-8">
+          <section id="overview" data-panel class={panel} aria-labelledby="overview-title">
+            <h2 id="overview-title" class={panelTitle}>About the {dance.name}</h2>
+            <div class="mb-8">
+              <h3 class={subTitle}>History</h3>
+              <p class="text-sand leading-relaxed font-serif">{dance.history}</p>
+            </div>
+            <div>
+              <h3 class={subTitle}>Key Points</h3>
+              <ul class="space-y-2">
+                {
+                  dance.keyPoints.map(point => (
+                    <li class="flex items-start gap-3">
+                      <span class="text-gold mt-0.5" aria-hidden="true">▸</span>
+                      <span class="text-sand font-serif">{point}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </section>
+
+          <section id="pattern" data-panel class={panel} aria-labelledby="pattern-title">
+            <h2 id="pattern-title" class={panelTitle}>Pattern &amp; Steps</h2>
+            <Placeholder what="Pattern diagrams and step-by-step breakdowns" />
+          </section>
+
+          <section id="videos" data-panel class={panel} aria-labelledby="videos-title">
+            <h2 id="videos-title" class={panelTitle}>Videos</h2>
+            {
+              videos.length > 0 ? (
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {videos.map(video => (
+                    <li class="bg-sepia border border-bronze/30 rounded-lg p-4">
+                      <a href={video.videoUrl} rel="noopener" class="font-semibold text-cream hover:text-gold">
+                        {video.title}
+                      </a>
+                      <p class="text-xs text-bronze-dim uppercase tracking-wide mt-1">{video.videoType}</p>
+                      {video.skaters && <p class="text-sm text-sand mt-1">{video.skaters}</p>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Placeholder what="Tutorial and demonstration videos" />
+              )
+            }
+          </section>
+
+          <section id="music" data-panel class={panel} aria-labelledby="music-title">
+            <h2 id="music-title" class={panelTitle}>Musical Information</h2>
+            <dl class="grid grid-cols-3 gap-3 md:gap-6 mb-8">
+              <div class="bg-sepia border border-bronze/30 rounded-lg p-3 md:p-6 text-center">
+                <Music class="w-7 h-7 text-gold mx-auto mb-3" aria-hidden="true" />
+                <dt class={`${factLabel} mb-1`}>Rhythm</dt>
+                <dd class="text-base md:text-2xl font-display font-bold text-cream">{dance.rhythm}</dd>
+              </div>
+              <div class="bg-sepia border border-bronze/30 rounded-lg p-3 md:p-6 text-center">
+                <Gauge class="w-7 h-7 text-gold mx-auto mb-3" aria-hidden="true" />
+                <dt class={`${factLabel} mb-1`}>Tempo</dt>
+                <dd class="text-base md:text-2xl font-display font-bold text-cream">{dance.tempoBpm} BPM</dd>
+              </div>
+              <div class="bg-sepia border border-bronze/30 rounded-lg p-3 md:p-6 text-center">
+                <Clock class="w-7 h-7 text-gold mx-auto mb-3" aria-hidden="true" />
+                <dt class={`${factLabel} mb-1`}>Duration</dt>
+                <dd class="text-base md:text-2xl font-display font-bold text-cream">{duration}</dd>
+              </div>
+            </dl>
+            <Placeholder what="Music tracks and timing information" />
+          </section>
+
+          <section id="technical" data-panel class={panel} aria-labelledby="technical-title">
+            <h2 id="technical-title" class={panelTitle}>Technical Requirements</h2>
+            <div class="mb-8">
+              <h3 class={subTitle}>Key Technical Points</h3>
+              <ol class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                {
+                  dance.keyPoints.map((point, i) => (
+                    <li class="bg-sepia border border-bronze/30 rounded-lg p-4 flex items-start gap-3">
+                      <span class="text-gold text-xl font-bold leading-none mt-0.5" aria-hidden="true">{i + 1}</span>
+                      <span class="text-sand font-serif">{point}</span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </div>
+            <Placeholder what="Detailed technical requirements and judging criteria" />
+          </section>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Internal linking: neighbours in the syllabus and the rest of the level -->
+  <nav aria-label="More dances" class="bg-ink border-t-2 border-bronze/20 py-10 md:py-12">
+    <div class="container">
+      <div class="max-w-5xl mx-auto">
+        {
+          sameLevel.length > 0 && (
+            <div class="mb-10">
+              <h2 class="font-display text-2xl font-bold text-cream mb-4">
+                More {levelLabel} dances
+              </h2>
+              <ul class="flex flex-wrap gap-2">
+                {sameLevel.map(d => (
+                  <li>
+                    <a
+                      href={danceUrl(d.slug)}
+                      class="inline-block rounded border border-bronze/40 hover:border-gold/60 hover:text-gold px-3.5 py-2 text-sm font-medium text-cream"
+                    >
+                      {d.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            {
+              prev && (
+                <a href={danceUrl(prev.slug)} rel="prev" class="group block rounded border-2 border-bronze/30 hover:border-gold/60 p-4 h-full">
+                  <span class="block text-xs text-bronze-dim uppercase tracking-widest mb-1">← Previous</span>
+                  <span class="font-display font-semibold text-cream group-hover:text-gold">{prev.name}</span>
+                </a>
+              )
+            }
+          </div>
+          <div>
+            {
+              next && (
+                <a href={danceUrl(next.slug)} rel="next" class="group block rounded border-2 border-bronze/30 hover:border-gold/60 p-4 h-full text-right">
+                  <span class="block text-xs text-bronze-dim uppercase tracking-widest mb-1">Next →</span>
+                  <span class="font-display font-semibold text-cream group-hover:text-gold">{next.name}</span>
+                </a>
+              )
+            }
+          </div>
+        </div>
+        <p class="mt-8 text-center">
+          <a href="/dances/" class="text-gold font-semibold uppercase tracking-widest text-sm hover:underline underline-offset-4">
+            ← Back to all dances
+          </a>
+        </p>
+      </div>
+    </div>
+  </nav>
+</Base>
+
+<script>
+  // Upgrade the in-page anchors to a real tab interface (WAI-ARIA tabs
+  // pattern). Before this runs - and for crawlers - every section is visible.
+  const nav = document.getElementById("dance-tabs");
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>("#dance-tabs [data-tab]")];
+  const panels = [...document.querySelectorAll<HTMLElement>("#dance-panels [data-panel]")];
+
+  if (nav && tabs.length && panels.length) {
+    nav.setAttribute("role", "tablist");
+    for (const tab of tabs) {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", tab.dataset.tab!);
+      tab.id = `tab-${tab.dataset.tab}`;
+    }
+    for (const p of panels) {
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", `tab-${p.id}`);
+      p.tabIndex = 0;
+    }
+
+    const select = (id: string, updateUrl: boolean) => {
+      for (const tab of tabs) {
+        const on = tab.dataset.tab === id;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+      }
+      for (const p of panels) p.hidden = p.id !== id;
+      if (updateUrl) history.replaceState(null, "", `#${id}`);
+    };
+
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      return panels.some(p => p.id === id) ? id : panels[0].id;
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", e => {
+        e.preventDefault();
+        select(tab.dataset.tab!, true);
+      });
+      tab.addEventListener("keydown", e => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        let target: HTMLAnchorElement | undefined;
+        if (step) target = tabs[(i + step + tabs.length) % tabs.length];
+        else if (e.key === "Home") target = tabs[0];
+        else if (e.key === "End") target = tabs[tabs.length - 1];
+        else if (e.key === " ") target = tab;
+        if (!target) return;
+        e.preventDefault();
+        target.focus();
+        select(target.dataset.tab!, true);
+      });
+    });
+
+    window.addEventListener("hashchange", () => select(fromHash(), false));
+    select(fromHash(), false);
+  }
+</script>
