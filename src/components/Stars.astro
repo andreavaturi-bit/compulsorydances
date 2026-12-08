@@ -1,0 +1,20 @@
+---
+interface Props {
+  rating: number;
+  class?: string;
+}
+const { rating, class: className = "text-xl" } = Astro.props;
+---
+
+<span class="inline-flex gap-1" role="img" aria-label={`Difficulty ${rating} out of 5`}>
+  {
+    [1, 2, 3, 4, 5].map(i => (
+      <span
+        aria-hidden="true"
+        class:list={[className, i <= rating ? "text-gold" : "text-sepia-light"]}
+      >
+        ★
+      </span>
+    ))
+  }
+</span>

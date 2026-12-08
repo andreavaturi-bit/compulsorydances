@@ -1,0 +1,25 @@
+---
+// A clearly marked "not written yet" block. Used wherever the Manus build had
+// no real content (pattern diagrams, videos, music tracks, judging criteria),
+// so that nothing on the page reads as fact when it is not.
+import Hourglass from "@lucide/astro/icons/hourglass";
+
+interface Props {
+  /** What is missing, e.g. "Pattern diagrams and step-by-step breakdowns" */
+  what: string;
+}
+const { what } = Astro.props;
+---
+
+<div
+  class="rounded-lg border-2 border-dashed border-bronze/50 bg-sepia/50 px-6 py-10 text-center"
+  data-placeholder
+>
+  <Hourglass class="w-10 h-10 text-bronze mx-auto mb-4" aria-hidden="true" />
+  <p class="inline-block border border-gold/50 px-3 py-1 mb-3 text-xs font-bold text-gold uppercase tracking-[0.2em]">
+    Coming soon
+  </p>
+  <p class="text-sand font-serif">
+    {what} — content in preparation.
+  </p>
+</div>

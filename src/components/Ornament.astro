@@ -1,0 +1,23 @@
+---
+// The diamond-and-rules divider used throughout the Dark Sepia design.
+interface Props {
+  width?: "sm" | "md" | "lg";
+  align?: "center" | "start";
+  class?: string;
+}
+const { width = "md", align = "center", class: className = "" } = Astro.props;
+const rule = { sm: "w-12", md: "w-16", lg: "w-20" }[width];
+---
+
+<div
+  class:list={[
+    "flex items-center gap-3",
+    align === "center" ? "justify-center" : "justify-start",
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <div class:list={[rule, "h-px bg-bronze/40"]}></div>
+  <div class="w-2 h-2 bg-gold rotate-45"></div>
+  <div class:list={[rule, "h-px bg-bronze/40"]}></div>
+</div>
