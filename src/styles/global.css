@@ -1,0 +1,135 @@
+/* Only scan src/ for classes (legacy files outside src/ must not leak into the CSS). */
+@import "tailwindcss" source("../");
+
+/* Self-hosted fonts (no third-party request, no render-blocking @import). */
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
+@import "@fontsource-variable/inter/wght.css";
+
+/*
+ * CompulsoryDances.com design system - "Dark Sepia" vintage (Variante B).
+ * Palette carried over from the Manus build (client/src/index.css and the
+ * hex values used in Home/Dances/DanceDetail).
+ */
+@theme {
+  --color-ink: #1a1512; /* very dark brown: nav, hero, panels */
+  --color-sepia: #2a2520; /* dark warm brown: page background */
+  --color-sepia-light: #3a3530;
+  --color-coal: #0f0d0a; /* footer */
+  --color-bronze: #8b7355; /* borders, ornaments */
+  --color-bronze-dim: #a08a6c; /* small labels: bronze lifted for contrast */
+  --color-gold: #d4af37; /* champagne gold accent */
+  --color-gold-deep: #b8941f;
+  --color-cream: #e8dcc8; /* primary text */
+  --color-sand: #b8a88a; /* secondary text */
+
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-sepia);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Centered content column with responsive gutters (as in the Manus build). */
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container {
+      padding-inline: 2rem;
+      max-width: 1280px;
+    }
+  }
+
+  /* Old-photograph treatments */
+  .photo-hero {
+    filter: sepia(0.9) grayscale(0.6) contrast(1.3) brightness(0.7);
+    opacity: 0.4;
+  }
+  .photo-sepia {
+    filter: sepia(1) grayscale(0.8) contrast(1.4) brightness(0.8);
+  }
+  .vignette {
+    background:
+      linear-gradient(
+        to bottom,
+        rgb(26 21 18 / 0.8),
+        rgb(26 21 18 / 0.4),
+        rgb(26 21 18 / 0.9)
+      ),
+      radial-gradient(ellipse at center, transparent 30%, rgb(26 21 18 / 0.7) 100%);
+  }
+  .film-grain {
+    opacity: 0.2;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Horizontal chip rows scroll without a visible bar on phones. */
+  .scroll-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Without JavaScript the mobile menu is simply always open. */
+.no-js #site-menu {
+  display: flex;
+}
+.no-js #menu-toggle {
+  display: none;
+}
