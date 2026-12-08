@@ -1,0 +1,54 @@
+---
+import { SITE } from "../data/site";
+import { levelsWithDances } from "../lib/dances";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-coal text-cream py-14 border-t-4 border-bronze/30">
+  <div class="container">
+    <div class="flex items-center justify-center gap-4 mb-10" aria-hidden="true">
+      <div class="w-24 md:w-32 h-px bg-bronze/30"></div>
+      <div class="w-2 h-2 bg-gold/60 rotate-45"></div>
+      <div class="w-24 md:w-32 h-px bg-bronze/30"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10 max-w-5xl mx-auto">
+      <div class="text-center md:text-left">
+        <p class="font-display text-xl font-bold mb-3 text-gold">{SITE.name}</p>
+        <p class="text-sm text-sand leading-relaxed font-serif italic">
+          Preserving the legacy of pattern dancing for generations to come.
+        </p>
+      </div>
+
+      <nav aria-label="Explore" class="text-center md:text-left">
+        <p class="font-semibold mb-3 text-sm uppercase tracking-widest text-gold">Explore</p>
+        <ul class="space-y-2 text-sm text-sand">
+          <li><a href="/" class="hover:text-gold transition-colors">Home</a></li>
+          <li><a href="/dances/" class="hover:text-gold transition-colors">All Dances</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Dances by level" class="text-center md:text-left">
+        <p class="font-semibold mb-3 text-sm uppercase tracking-widest text-gold">By Level</p>
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-sand">
+          {
+            levelsWithDances.map(level => (
+              <li>
+                <a href={`/dances/?level=${level.slug}`} class="hover:text-gold transition-colors">
+                  {level.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="border-t border-bronze/20 pt-8 text-center">
+      <p class="text-xs text-bronze-dim font-serif">
+        © {year} {SITE.domain} • A tribute to the golden era • 1889–2010
+      </p>
+    </div>
+  </div>
+</footer>

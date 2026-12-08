@@ -1,0 +1,107 @@
+---
+import Menu from "@lucide/astro/icons/menu";
+import X from "@lucide/astro/icons/x";
+import { SITE } from "../data/site";
+
+// Only pages that exist. The Manus nav also linked /performances, /history and
+// /resources, which were never built.
+const links = [
+  { href: "/dances/", label: "All Dances" },
+  { href: "/#levels", label: "Levels" },
+  { href: "/#featured", label: "Featured" },
+];
+const path = Astro.url.pathname;
+---
+
+<header
+  class="bg-ink/95 backdrop-blur-sm border-b-2 border-bronze/30 sticky top-0 z-50"
+>
+  <div class="container">
+    <div class="flex items-center justify-between gap-4 h-16 md:h-20">
+      <a href="/" class="group" aria-label={`${SITE.name} — home`}>
+        <span
+          class="block font-display text-2xl md:text-3xl font-bold text-cream group-hover:text-gold transition-colors tracking-tight leading-none"
+        >
+          {SITE.name}
+        </span>
+        <span class="flex items-center gap-2 mt-1">
+          <span class="w-6 h-px bg-bronze/60" aria-hidden="true"></span>
+          <span class="text-[0.7rem] text-sand font-display italic">{SITE.tagline}</span>
+          <span class="w-6 h-px bg-bronze/60" aria-hidden="true"></span>
+        </span>
+      </a>
+
+      <nav aria-label="Main" class="hidden md:block">
+        <ul class="flex items-center gap-6 text-sm">
+          {
+            links.map((link, i) => (
+              <li class="flex items-center gap-6">
+                <a
+                  href={link.href}
+                  aria-current={path === link.href ? "page" : undefined}
+                  class="font-medium text-cream hover:text-gold transition-colors aria-[current=page]:text-gold"
+                >
+                  {link.label}
+                </a>
+                {i < links.length - 1 && (
+                  <span class="text-bronze" aria-hidden="true">•</span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <button
+        id="menu-toggle"
+        type="button"
+        class="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded text-cream hover:text-gold"
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span class="sr-only">Menu</span>
+        <Menu class="w-6 h-6 [[aria-expanded=true]>&]:hidden" aria-hidden="true" />
+        <X class="w-6 h-6 hidden [[aria-expanded=true]>&]:block" aria-hidden="true" />
+      </button>
+    </div>
+
+    <nav
+      id="site-menu"
+      aria-label="Main (mobile)"
+      class="hidden md:!hidden flex-col gap-1 border-t border-bronze/30 py-3"
+    >
+      {
+        links.map(link => (
+          <a
+            href={link.href}
+            aria-current={path === link.href ? "page" : undefined}
+            class="font-medium text-cream hover:text-gold hover:bg-sepia rounded py-3 px-3 aria-[current=page]:text-gold"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("site-menu");
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      menu.classList.toggle("hidden", !open);
+      menu.classList.toggle("flex", open);
+    };
+    toggle.addEventListener("click", () =>
+      setOpen(toggle.getAttribute("aria-expanded") !== "true")
+    );
+    menu.addEventListener("click", e => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") setOpen(false);
+    });
+  }
+</script>

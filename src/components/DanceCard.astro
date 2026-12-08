@@ -1,0 +1,77 @@
+---
+import Music from "@lucide/astro/icons/eighth-notes";
+import Gauge from "@lucide/astro/icons/gauge";
+import Clock from "@lucide/astro/icons/clock";
+import LevelBadge from "./LevelBadge.astro";
+import Stars from "./Stars.astro";
+import type { Dance } from "../data/types";
+import { danceUrl, formatDuration } from "../lib/format";
+
+interface Props {
+  dance: Dance;
+  /** Heading level of the dance name, so the page outline stays correct. */
+  heading?: "h2" | "h3";
+}
+const { dance, heading: Heading = "h3" } = Astro.props;
+const corner =
+  "absolute w-4 h-4 border-gold/20 group-hover:border-gold/50 transition-colors";
+---
+
+<article
+  class="group relative h-full flex flex-col rounded border-2 border-bronze/60 hover:border-gold/60 bg-ink/60 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 focus-within:border-gold/60"
+>
+  <div class:list={[corner, "top-2 left-2 border-l-2 border-t-2"]} aria-hidden="true"></div>
+  <div class:list={[corner, "top-2 right-2 border-r-2 border-t-2"]} aria-hidden="true"></div>
+
+  <div class="flex items-start justify-between gap-3 px-6 pt-7 pb-4">
+    <Heading
+      class="font-display text-2xl font-bold text-cream leading-tight group-hover:text-gold transition-colors"
+    >
+      <a href={danceUrl(dance.slug)} class="after:absolute after:inset-0 focus-visible:outline-none">
+        {dance.name}
+      </a>
+    </Heading>
+    <LevelBadge level={dance.level} />
+  </div>
+
+  <div class="px-6 pb-5 flex-1">
+    <p class="text-sm text-sand line-clamp-3 mb-5 font-serif italic leading-relaxed">
+      {dance.description}
+    </p>
+
+    <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      <li class="flex items-center gap-2">
+        <Music class="w-4 h-4 text-gold" aria-hidden="true" />
+        <span class="sr-only">Rhythm:</span>
+        <span class="font-semibold text-cream">{dance.rhythm}</span>
+      </li>
+      <li class="flex items-center gap-2">
+        <Gauge class="w-4 h-4 text-gold" aria-hidden="true" />
+        <span class="sr-only">Tempo:</span>
+        <span class="font-mono font-semibold text-cream">{dance.tempoBpm} BPM</span>
+      </li>
+      <li class="flex items-center gap-2">
+        <Clock class="w-4 h-4 text-gold" aria-hidden="true" />
+        <span class="sr-only">Duration:</span>
+        <span class="font-mono font-semibold text-cream">
+          {formatDuration(dance.durationSeconds)}
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <div
+    class="flex items-center justify-between px-6 py-4 border-t border-bronze/30 bg-sepia/60"
+  >
+    <Stars rating={dance.difficultyRating} />
+    <span
+      class="text-xs text-gold uppercase tracking-widest font-semibold group-hover:translate-x-1 transition-transform"
+      aria-hidden="true"
+    >
+      Explore →
+    </span>
+  </div>
+
+  <div class:list={[corner, "bottom-2 left-2 border-l-2 border-b-2"]} aria-hidden="true"></div>
+  <div class:list={[corner, "bottom-2 right-2 border-r-2 border-b-2"]} aria-hidden="true"></div>
+</article>
